@@ -15,6 +15,7 @@ final class Agent: NSObject, NSApplicationDelegate {
     private let desktop = Desktop()
     private lazy var model = Pocket(session: desktop)
     private let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let spare = TrayPanel()
     private let popover = NSPopover()
     private var panel: NSWindow?
     private var timer: Task<Void, Never>?
@@ -26,6 +27,12 @@ final class Agent: NSObject, NSApplicationDelegate {
         guard let button = status.button else {
             return
         }
+        configure(button)
+        configure(spare.icon)
+        start()
+    }
+
+    private func configure(_ button: NSButton) {
         button.image = NSImage(
             systemSymbolName: "tray.full.fill",
             accessibilityDescription: "MenuPokke",
@@ -39,6 +46,9 @@ final class Agent: NSObject, NSApplicationDelegate {
             options: [.activeAlways, .inVisibleRect, .mouseEnteredAndExited],
             owner: self,
         ))
+    }
+
+    private func start() {
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: view(false))
         guard !CommandLine.arguments.contains("--ui-test") else {
@@ -66,6 +76,7 @@ final class Agent: NSObject, NSApplicationDelegate {
                 guard let self, !Task.isCancelled else {
                     return
                 }
+                syncTray()
                 if !model.trusted || panel?.isVisible == true || !AXIsProcessTrusted() {
                     desktop.scan(model, refresh: false)
                 }
@@ -117,10 +128,15 @@ final class Agent: NSObject, NSApplicationDelegate {
             settings()
         } else if popover.isShown {
             popover.performClose(nil)
-        } else if let button = status.button {
+        } else if let button = spare.isVisible ? spare.icon : status.button {
             popover.animates = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
+    }
+
+    private func syncTray() {
+        let needed = model.trusted && !model.paused && !model.tucked.isEmpty
+        spare.place(before: needed ? desktop.fallbackAnchor() : 0)
     }
 
     private func view(_ editing: Bool) -> PocketView {
@@ -174,6 +190,7 @@ final class Agent: NSObject, NSApplicationDelegate {
         pending?.cancel()
         pausedForOpen = pausedForOpen || !model.paused
         model.pause(true)
+        spare.orderOut(nil)
         pending = Task {
             try? await Task.sleep(for: .milliseconds(Timing.settle))
             guard !Task.isCancelled else {

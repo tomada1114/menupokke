@@ -76,3 +76,32 @@ BOOL MPShortcut(void (^action)(void)) {
     toggle = [action copy];
     return YES;
 }
+
+// Read only geometry owned by MenuBarAgent. A native item always takes priority.
+double MPAnchor(void) {
+    NSRunningApplication *agent = [NSRunningApplication runningApplicationsWithBundleIdentifier:@"com.apple.MenuBarAgent"].firstObject;
+    if (!agent || !AXIsProcessTrusted()) return 0;
+    AXUIElementRef root = AXUIElementCreateApplication(agent.processIdentifier);
+    AXUIElementSetMessagingTimeout(root,0.15);
+    CGFloat left = NSScreen.screens.firstObject.frame.size.width;
+    BOOL native = NO, found = NO;
+    for (id window in Children(root)) {
+        for (id proxy in Children((__bridge AXUIElementRef)window)) {
+            CFTypeRef value = NULL;
+            CGPoint point;
+            AXUIElementCopyAttributeValue((__bridge AXUIElementRef)proxy,kAXPositionAttribute,&value);
+            if (!value) continue;
+            BOOL valid = CFGetTypeID(value)==AXValueGetTypeID() && AXValueGetValue(value,kAXValueCGPointType,&point);
+            CFRelease(value);
+            if (!valid || point.y != 0 || point.x <= 0) continue;
+            for (id child in Children((__bridge AXUIElementRef)proxy)) {
+                pid_t owner = 0;
+                AXUIElementGetPid((__bridge AXUIElementRef)child,&owner);
+                if (owner == NSProcessInfo.processInfo.processIdentifier) native = YES;
+                if (point.x < left) { left = point.x; found = YES; }
+            }
+        }
+    }
+    CFRelease(root);
+    return native || !found ? 0 : left;
+}

@@ -186,7 +186,8 @@ Config/Debug.xcconfig       # Debug-only build settings project.yml cannot expre
   third-party tool with its own bus factor, but the manifest is simple enough to
   migrate away from
 - MenuPokke uses an LSUIElement agent with one NSStatusItem, an NSPopover and an
-  editor. The build floor stays at 14 for tooling. Live management targets macOS 27
+  editor. When macOS hides the agent too, a borderless panel next to the first
+  remaining item on the primary display keeps the pocket reachable. The build floor stays at 14 for tooling. Live management targets macOS 27
   because MenuBarAgent and the private lease are version specific. This local build
   runs outside App Sandbox for Accessibility. It uses neither screen recording nor
   input monitoring. The BarSession port keeps the replaceable PokkeNative Objective-C

@@ -35,6 +35,9 @@ public final class Desktop: BarSession {
         }
     }
 
+    /// Returns a primary-display anchor only while the native item is missing.
+    public func fallbackAnchor() -> CGFloat { MPAnchor() }
+
     /// Asks macOS to show its own Accessibility prompt.
     public func request() {
         let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary

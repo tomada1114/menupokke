@@ -21,16 +21,6 @@ package enum Words {
         defaultValue: "Quit MenuPokke",
         bundle: .module,
     ) }
-    package static var restore: LocalizedStringResource { LocalizedStringResource(
-        "pokke.restore",
-        defaultValue: "Show All",
-        bundle: .module,
-    ) }
-    package static var resume: LocalizedStringResource { LocalizedStringResource(
-        "pokke.resume",
-        defaultValue: "Resume",
-        bundle: .module,
-    ) }
     package static var grant: LocalizedStringResource { LocalizedStringResource(
         "pokke.grant",
         defaultValue: "Allow Accessibility",
@@ -43,32 +33,17 @@ package enum Words {
     ) }
     package static var hint: LocalizedStringResource { LocalizedStringResource(
         "pokke.hint",
-        defaultValue: "Drag apps between groups or click + to tuck them away.",
+        defaultValue: "Use + to tuck an app away and × to keep it in the menu bar. Drag to reorder.",
         bundle: .module,
     ) }
     package static var warning: LocalizedStringResource { LocalizedStringResource(
         "pokke.warning",
-        defaultValue: "macOS 27 may also hide Now Playing or User Switching. Show All restores them.",
+        defaultValue: "macOS may hide system items or require a substitute icon.",
         bundle: .module,
     ) }
     package static var empty: LocalizedStringResource { LocalizedStringResource(
         "pokke.empty",
         defaultValue: "Choose apps in Settings",
-        bundle: .module,
-    ) }
-    package static var add: LocalizedStringResource { LocalizedStringResource(
-        "pokke.add",
-        defaultValue: "Add Group",
-        bundle: .module,
-    ) }
-    package static var remove: LocalizedStringResource { LocalizedStringResource(
-        "pokke.remove",
-        defaultValue: "Remove Group",
-        bundle: .module,
-    ) }
-    package static var group: LocalizedStringResource { LocalizedStringResource(
-        "pokke.group",
-        defaultValue: "Group name",
         bundle: .module,
     ) }
     package static var refresh: LocalizedStringResource { LocalizedStringResource(
@@ -106,11 +81,6 @@ package enum Words {
         defaultValue: "Shortcut ⌃⌥P is unavailable",
         bundle: .module,
     ) }
-    package static var paused: LocalizedStringResource { LocalizedStringResource(
-        "pokke.paused",
-        defaultValue: "Showing all icons",
-        bundle: .module,
-    ) }
     package static var move: LocalizedStringResource { LocalizedStringResource(
         "pokke.move",
         defaultValue: "Move to Pocket",
@@ -118,7 +88,7 @@ package enum Words {
     ) }
     package static var back: LocalizedStringResource { LocalizedStringResource(
         "pokke.back",
-        defaultValue: "Return to menu bar",
+        defaultValue: "Keep in menu bar",
         bundle: .module,
     ) }
     package static var offline: LocalizedStringResource { LocalizedStringResource(

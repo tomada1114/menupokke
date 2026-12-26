@@ -33,7 +33,7 @@ The layout survives logout and late launches so organization is a one-time task.
 
 **Non-goals** include controlling individual icons within an app, changing system
 preferences, syncing layouts, and managing Apple modules. A transient lease keeps
-recovery simple. Quit or show all to return to the original bar.
+recovery simple. Quit to return to the original bar.
 
 ## Quick Reference
 
@@ -267,7 +267,7 @@ Skills are authored in place under `.claude/skills/`, the path Claude Code reads
 
 | Skill | Load it when you are working on |
 |---|---|
-| `persisting-data` | saved groups, bundle assignments, and hover preference |
+| `persisting-data` | saved order, bundle assignments, and hover preference |
 | `smart-commit` | committing and pushing changes: grouping them into Conventional Commits, excluding sensitive files |
 | `create-pr` | opening or updating a pull request: the `just check` pre-check, title, template, and checklist |
 | `writing-swift` | any Swift file: value types, exhaustive switches, access control and `package`, where a constant lives, no force unwrap, `AppLog` and log privacy, Swift 6 concurrency |

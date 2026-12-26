@@ -2,45 +2,42 @@ import Foundation
 import Observation
 
 struct Layout: Codable {
-    struct Section: Codable {
-        var title: String
-        var items: [String] = []
-    }
-
-    var version = 1
-    var groups = [Section(title: "")]
+    static let currentVersion = 2
+    var version = Self.currentVersion
+    var items: [String] = []
+    var outside: Set<String> = []
     var hover = false
 
-    mutating func add(_ title: String) {
-        guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+    func hidden(running: Set<String>) -> Set<String> { running.intersection(items) }
+
+    mutating func move(_ key: String, stored: Bool, before anchor: String?) {
+        guard key != anchor else {
             return
         }
-        groups.append(Section(title: title))
+        items.removeAll { $0 == key }
+        if stored {
+            outside.remove(key)
+            let position = anchor.flatMap { items.firstIndex(of: $0) } ?? items.count
+            items.insert(key, at: position)
+        } else {
+            outside.insert(key)
+        }
+    }
+}
+
+private struct LegacyLayout: Decodable {
+    struct Section: Decodable {
+        let items: [String]
     }
 
-    mutating func remove(_ index: Int) {
-        guard index > 0, groups.indices.contains(index) else {
-            return
-        }
-        let moved = groups.remove(at: index)
-        groups[0].items += moved.items
-    }
+    let version: Int
+    let groups: [Section]
+    let hover: Bool
 
-    mutating func move(_ key: String, to index: Int?, before anchor: String?) {
-        guard key != anchor, index.map(groups.indices.contains) ?? true else {
-            return
-        }
-        for offset in groups.indices { groups[offset].items.removeAll { $0 == key } }
-        guard let index else {
-            return
-        }
-        let position = anchor.flatMap { groups[index].items.firstIndex(of: $0) } ?? groups[index]
-            .items.count
-        groups[index].items.insert(key, at: position)
-    }
-
-    func hidden(running: Set<String>) -> Set<String> {
-        running.intersection(groups.flatMap(\.items))
+    var flattened: Layout {
+        var seen: Set<String> = []
+        let unique = groups.flatMap(\.items).filter { seen.insert($0).inserted }
+        return Layout(items: unique, hover: hover)
     }
 }
 
@@ -75,7 +72,7 @@ public final class Pocket {
     /// Reflects registration so the UI never advertises an unavailable shortcut.
     public var shortcut = true
 
-    package var visible: [String] { known.subtracting(layout.groups.flatMap(\.items)).sorted() }
+    package var visible: [String] { known.subtracting(layout.items).sorted() }
     /// Active owners eligible for automatic storage.
     public var tucked: Set<String> { layout.hidden(running: running) }
 
@@ -85,8 +82,8 @@ public final class Pocket {
         set { layout.hover = newValue; save() }
     }
 
-    /// Ordered group positions including the permanent pocket.
-    public var sections: Range<Int> { layout.groups.indices }
+    /// Saved order includes apps that will launch later.
+    public var items: [String] { layout.items }
 
     /// Loads the saved order without applying it before authorization.
     public init(session: any BarSession, defaults: UserDefaults = .standard) {
@@ -94,19 +91,29 @@ public final class Pocket {
         self.defaults = defaults
         layout = Layout()
         if let data = defaults.data(forKey: Self.key) {
-            let decoded = try? JSONDecoder().decode(Layout.self, from: data)
-            if let saved = decoded, saved.version == 1, !saved.groups.isEmpty {
+            let decoder = JSONDecoder()
+            let decoded = try? decoder.decode(Layout.self, from: data)
+            let previous = try? decoder.decode(LegacyLayout.self, from: data)
+            if let saved = decoded, saved.version == Layout.currentVersion {
                 layout = saved
-            } else { invalid = true }
+            } else if let previous, previous.version == 1, !previous.groups.isEmpty {
+                layout = previous.flattened
+                save()
+            } else {
+                invalid = true
+            }
         }
     }
 
-    package func title(_ index: Int) -> String { index == 0 ? String(localized: Words.pocket) :
-        layout.groups[index].title
+    /// Only explicitly removed owners missing from a valid menu bar scan need a substitute.
+    public func replacements(displayed: Set<String>) -> [String] {
+        guard trusted, !paused, !tucked.isEmpty else {
+            return []
+        }
+        let missing = layout.outside.intersection(running).subtracting(displayed)
+        return missing.subtracting(tucked).sorted()
     }
 
-    /// Returns the saved order even while an owner is offline.
-    public func items(_ index: Int) -> [String] { layout.groups[index].items }
     /// Reconciles the current desktop with the saved order.
     public func update(
         trusted: Bool,
@@ -116,18 +123,15 @@ public final class Pocket {
     ) {
         self.trusted = trusted
         self.running = running
-        known = known.union(found).intersection(running)
+        known = known.union(found).union(layout.outside).intersection(running)
         apply(refresh: refresh)
     }
 
-    package func add(_ name: String) { layout.add(name); save() }
-    package func remove(_ index: Int) { layout.remove(index); save() }
-    package func move(_ key: String, to index: Int?, before anchor: String?) {
-        guard known.contains(key) || layout.groups.contains(where: { $0.items.contains(key) })
-        else {
+    package func move(_ key: String, stored: Bool, before anchor: String?) {
+        guard known.contains(key) || items.contains(key) else {
             return
         }
-        layout.move(key, to: index, before: anchor)
+        layout.move(key, stored: stored, before: anchor)
         save()
     }
 

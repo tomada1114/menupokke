@@ -120,38 +120,6 @@
         }
       }
     },
-    "pokke.restore": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべて表示"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show All"
-          }
-        }
-      }
-    },
-    "pokke.resume": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "収納を再開"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resume"
-          }
-        }
-      }
-    },
     "pokke.grant": {
       "localizations": {
         "ja": {
@@ -189,13 +157,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ドラッグで移動・並べ替え。＋でポケットに収納します。"
+            "value": "＋で収納、×でメニューバーに戻します。ドラッグで並べ替えられます。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drag apps between groups or click + to tuck them away."
+            "value": "Use + to tuck an app away and × to keep it in the menu bar. Drag to reorder."
           }
         }
       }
@@ -205,13 +173,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27の制約で、収納中は「再生中」やユーザー切り替えなども隠れる場合があります。「すべて表示」で戻せます。"
+            "value": "macOSの制約で一部のシステム項目が隠れたり、代替アイコンが表示されたりします。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 may also hide Now Playing or User Switching. Show All restores them."
+            "value": "macOS may hide system items or require a substitute icon."
           }
         }
       }
@@ -228,54 +196,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose apps in Settings"
-          }
-        }
-      }
-    },
-    "pokke.add": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "グループを追加"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add Group"
-          }
-        }
-      }
-    },
-    "pokke.remove": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "グループを削除"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove Group"
-          }
-        }
-      }
-    },
-    "pokke.group": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "グループ名"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Group name"
           }
         }
       }
@@ -392,22 +312,6 @@
         }
       }
     },
-    "pokke.paused": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全項目を表示中"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Showing all icons"
-          }
-        }
-      }
-    },
     "pokke.move": {
       "localizations": {
         "ja": {
@@ -435,7 +339,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Return to menu bar"
+            "value": "Keep in menu bar"
           }
         }
       }

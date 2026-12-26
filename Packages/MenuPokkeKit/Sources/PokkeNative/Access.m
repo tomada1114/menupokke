@@ -103,5 +103,6 @@ double MPAnchor(void) {
         }
     }
     CFRelease(root);
-    return native || !found ? 0 : left;
+    if (!found) return 0;
+    return native ? -left : left;
 }

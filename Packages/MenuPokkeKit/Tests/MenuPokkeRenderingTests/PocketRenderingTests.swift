@@ -21,9 +21,8 @@ struct PocketRenderingTests {
             "com.apple.Terminal",
         ]
         model.update(trusted: true, running: apps, found: apps)
-        model.add("Work")
-        model.move("com.apple.Safari", to: 0, before: nil)
-        model.move("com.apple.mail", to: 1, before: nil)
+        model.move("com.apple.Safari", stored: true, before: nil)
+        model.move("com.apple.mail", stored: true, before: nil)
         let editor = try render(
             PocketView(model: model, editing: true) { _ in Issue.record("Unexpected action") },
             named: "editor",

@@ -35,7 +35,17 @@ public final class Desktop: BarSession {
         }
     }
 
-    /// Returns a primary-display anchor only while the native item is missing.
+    /// Resolves current owners independently of the persisted assignments.
+    public func displayedOwners() -> Set<String> {
+        Set(
+            MPItemPIDs()
+                .compactMap { owner in
+                    NSRunningApplication(processIdentifier: owner.int32Value)?.bundleIdentifier
+                },
+        )
+    }
+
+    /// A negative edge means the native tray is already visible.
     public func fallbackAnchor() -> CGFloat { MPAnchor() }
 
     /// Asks macOS to show its own Accessibility prompt.

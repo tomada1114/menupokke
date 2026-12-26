@@ -6,7 +6,6 @@ public struct PocketView: View {
     @Bindable private var model: Pocket
     private let editing: Bool
     private let action: (PocketAction) -> Void
-    @State private var name = ""
     @State private var highlighted: String?
     /// Presents the layout or the permission recovery action.
     public var body: some View {
@@ -34,11 +33,6 @@ public struct PocketView: View {
         HStack {
             Label("MenuPokke", systemImage: "tray.full.fill").font(.headline)
             Spacer()
-            if model.paused { Text(Words.paused).font(.caption).foregroundStyle(.secondary) }
-            if model.paused || !model.tucked.isEmpty {
-                Button(model.paused ? Words.resume : Words.restore) { action(.toggle) }
-                    .controlSize(.small)
-            }
         }
     }
 
@@ -76,37 +70,17 @@ public struct PocketView: View {
                     Metrics.gap,
                 )
         } else {
+            let keys = model.items.filter { model.running.contains($0) }
+            let rows = (keys.count + Metrics.columns - 1) / Metrics.columns
             ScrollView {
-                VStack(alignment: .leading, spacing: Metrics.compact) {
-                    ForEach(model.sections, id: \.self) { index in
-                        let keys = model.items(index).filter { model.running.contains($0) }
-                        if !keys.isEmpty {
-                            if model.sections.count > 1 {
-                                Text(verbatim: model.title(index)).font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            LazyVGrid(columns: Array(
-                                repeating: GridItem(.flexible()),
-                                count: Metrics.columns,
-                            )) {
-                                ForEach(keys, id: \.self) { key in tile(key) }
-                            }
-                        }
-                    }
+                LazyVGrid(columns: Array(
+                    repeating: GridItem(.flexible()),
+                    count: Metrics.columns,
+                )) {
+                    ForEach(keys, id: \.self) { key in tile(key) }
                 }
             }
-            .frame(height: min(
-                Metrics.maxHeight,
-                CGFloat(
-                    model.sections
-                        .reduce(0) { count, index in
-                            count + (model.items(index).count + Metrics.columns - 1) / Metrics
-                                .columns
-                        },
-                ) * Metrics.rowHeight +
-                    (model.sections.count > 1 ? CGFloat(model.sections.count) * Metrics
-                        .iconSize : 0),
-            ))
+            .frame(height: min(Metrics.maxHeight, CGFloat(rows) * Metrics.rowHeight))
             Text(Words.reveal).font(.caption).foregroundStyle(.secondary).fixedSize(
                 horizontal: false,
                 vertical: true,
@@ -121,22 +95,11 @@ public struct PocketView: View {
             vertical: true,
         )
         HStack(alignment: .top, spacing: Metrics.gutter) {
-            ScrollView { section(nil, keys: model.visible) }
+            ScrollView { section(stored: false, keys: model.visible) }
             Divider()
-            ScrollView { VStack(spacing: Metrics.gap) {
-                ForEach(model.sections, id: \.self) { index in section(
-                    index,
-                    keys: model.items(index),
-                )
-                }
-            }
-            }
+            ScrollView { section(stored: true, keys: model.items) }
         }
         .frame(height: Metrics.listHeight)
-        HStack {
-            TextField(String(localized: Words.group), text: $name).onSubmit(add)
-            Button(Words.add, action: add).disabled(name.isEmpty)
-        }
         Text(model.shortcut ? Words.shortcut : Words.conflict).font(.caption)
         if model.loginError { Text(Words.loginError).foregroundStyle(.orange) }
     }
@@ -160,22 +123,10 @@ public struct PocketView: View {
             .help(art.name)
     }
 
-    private func add() { model.add(name); name = "" }
-
-    private func section(_ index: Int?, keys: [String]) -> some View {
+    private func section(stored: Bool, keys: [String]) -> some View {
         VStack(alignment: .leading, spacing: Metrics.small) {
-            HStack {
-                Text(verbatim: index.map(model.title) ?? String(localized: Words.visible))
-                    .font(.headline)
-                Spacer()
-                if let index, index > 0 {
-                    Button { model.remove(index) } label: {
-                        Label(Words.remove, systemImage: "trash")
-                    }
-                    .labelStyle(.iconOnly)
-                }
-            }
-            ForEach(keys, id: \.self) { key in row(key, index: index) }
+            Text(stored ? Words.pocket : Words.visible).font(.headline)
+            ForEach(keys, id: \.self) { key in row(key, stored: stored) }
             Color.clear.frame(height: Metrics.gutter)
         }
         .padding(Metrics.sectionInset)
@@ -185,19 +136,19 @@ public struct PocketView: View {
             in: RoundedRectangle(cornerRadius: Metrics.gap),
         )
         .dropDestination(for: String.self) { values, _ in
-            drop(values, index: index, before: nil)
+            drop(values, stored: stored, before: nil)
         }
     }
 
-    private func drop(_ values: [String], index: Int?, before: String?) -> Bool {
+    private func drop(_ values: [String], stored: Bool, before: String?) -> Bool {
         guard let key = values.first else {
             return false
         }
-        model.move(key, to: index, before: before)
+        model.move(key, stored: stored, before: before)
         return true
     }
 
-    private func row(_ key: String, index: Int?) -> some View {
+    private func row(_ key: String, stored: Bool) -> some View {
         let art = AppArtwork(key)
         return HStack {
             Image(nsImage: art.image)
@@ -207,19 +158,21 @@ public struct PocketView: View {
             Text(verbatim: art.name).lineLimit(1)
             Spacer()
             if !model.running.contains(key) { Text(Words.offline).font(.caption) }
-            Button { model.move(key, to: index == nil ? 0 : nil, before: nil) } label: {
+            Button { model.move(key, stored: !stored, before: nil) } label: {
                 Label(
-                    index == nil ? Words.move : Words.back,
-                    systemImage: index == nil ? "plus.circle" : "arrow.uturn.left.circle",
+                    stored ? Words.back : Words.move,
+                    systemImage: stored ? "xmark.circle" : "plus.circle",
                 )
             }
-            .labelStyle(.iconOnly).buttonStyle(.borderless)
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .help(Text(stored ? Words.back : Words.move))
         }
         .padding(Metrics.small)
         .contentShape(Rectangle())
         .draggable(key)
         .dropDestination(for: String.self) { values, _ in
-            drop(values, index: index, before: key)
+            drop(values, stored: stored, before: key)
         }
     }
 }

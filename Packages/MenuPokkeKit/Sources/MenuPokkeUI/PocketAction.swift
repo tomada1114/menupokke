@@ -12,6 +12,4 @@ public enum PocketAction {
     case refresh
     /// Open the layout editor.
     case settings
-    /// Pause or resume hiding.
-    case toggle
 }

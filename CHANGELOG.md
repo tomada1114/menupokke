@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- One ordered pocket with permanent per-app removal and substitute icons for hidden owners.
+
 ### Added
 
 - Backup tray button on the primary display when macOS hides the native item.
 
-- Grouped menu bar pocket, temporary reveal, saved order and optional login launch.
+- Menu bar pocket, temporary reveal, saved order and optional login launch.
 - Initial project scaffold from [macos-app-template](https://github.com/tomada1114/macos-app-template)
 
 [Unreleased]: https://github.com/tomada1114/menupokke/commits/main

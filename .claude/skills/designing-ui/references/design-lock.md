@@ -8,10 +8,10 @@ how it changes. Below the lock: what each field means and where its value lands 
 ## The lock
 
 The system tray symbol opens a native transient popover with a compact five-column
-grid. Group headings appear only for multiple groups. Use native materials, semantic
+grid. Keep a single ordered pocket. Use native materials, semantic
 colors and text styles, app art, and the system accent. Respect Reduce Motion. The
-editor puts visible items on the left and saved groups on the right for direct dragging.
-Keep the restore action available even during a temporary reveal.
+editor puts visible items on the left and the pocket on the right for direct dragging.
+Use plus to store and a cross to permanently return one app.
 
 ## Fields
 

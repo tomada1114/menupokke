@@ -21,7 +21,7 @@ final class Agent: NSObject, NSApplicationDelegate {
     private var timer: Task<Void, Never>?
     private var pending: Task<Void, Never>?
     private var hovering: Task<Void, Never>?
-    private var pausedForOpen = false
+    private let outside = OutsideItems()
 
     func applicationDidFinishLaunching(_: Notification) {
         guard let button = status.button else {
@@ -82,7 +82,7 @@ final class Agent: NSObject, NSApplicationDelegate {
                 }
             }
         }
-        if model.sections.count == 1, model.items(0).isEmpty { settings() }
+        if model.items.isEmpty { settings() }
     }
 
     func applicationShouldHandleReopen(
@@ -136,7 +136,14 @@ final class Agent: NSObject, NSApplicationDelegate {
 
     private func syncTray() {
         let needed = model.trusted && !model.paused && !model.tucked.isEmpty
-        spare.place(before: needed ? desktop.fallbackAnchor() : 0)
+        let edge = needed ? desktop.fallbackAnchor() : 0
+        spare.place(before: edge)
+        let left = spare.isVisible ? spare.frame.minX : abs(edge)
+        let keys = needed && left > 0 ? model
+            .replacements(displayed: desktop.displayedOwners()) : []
+        outside.update(keys, before: left) { [weak self] key, secondary in
+            self?.reveal(key, secondary: secondary)
+        }
     }
 
     private func view(_ editing: Bool) -> PocketView {
@@ -175,11 +182,6 @@ final class Agent: NSObject, NSApplicationDelegate {
         case let .login(value):
             desktop.login(value, model: model)
 
-        case .toggle:
-            pending?.cancel()
-            pausedForOpen = false
-            model.pause(!model.paused)
-
         case let .open(key, secondary):
             reveal(key, secondary: secondary)
         }
@@ -188,9 +190,9 @@ final class Agent: NSObject, NSApplicationDelegate {
     private func reveal(_ key: String, secondary: Bool) {
         popover.performClose(nil)
         pending?.cancel()
-        pausedForOpen = pausedForOpen || !model.paused
         model.pause(true)
         spare.orderOut(nil)
+        outside.clear()
         pending = Task {
             try? await Task.sleep(for: .milliseconds(Timing.settle))
             guard !Task.isCancelled else {
@@ -198,8 +200,7 @@ final class Agent: NSObject, NSApplicationDelegate {
             }
             desktop.open(key, secondary: secondary)
             try? await Task.sleep(for: .seconds(Timing.reveal))
-            if !Task.isCancelled, pausedForOpen {
-                pausedForOpen = false
+            if !Task.isCancelled {
                 model.pause(false)
             }
         }

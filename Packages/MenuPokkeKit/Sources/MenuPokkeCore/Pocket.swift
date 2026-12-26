@@ -59,6 +59,7 @@ public final class Pocket {
     private var layout: Layout
     private var active: Set<String> = []
     private var generation = 0
+    private var selected: String?
     package private(set) var running: Set<String> = []
     package private(set) var known: Set<String> = []
     /// True while the original bar is in use.
@@ -135,6 +136,20 @@ public final class Pocket {
         save()
     }
 
+    /// Exempt only the requested owner until the interaction ends.
+    public func select(_ key: String?) {
+        selected = key
+        apply(refresh: false)
+    }
+
+    /// Recover when macOS stops enforcing a successful request.
+    public func reconcile(displayed: Set<String>) {
+        guard !active.isEmpty, active.isSubset(of: displayed) else {
+            return
+        }
+        apply(refresh: true)
+    }
+
     /// Restores or reapplies the plan without discarding it.
     public func pause(_ value: Bool) {
         paused = value
@@ -151,14 +166,16 @@ public final class Pocket {
     }
 
     private func apply(refresh: Bool) {
-        let target: Set<String> = paused || !trusted || invalid ? [] : tucked
+        var target: Set<String> = paused || !trusted || invalid ? [] : tucked
+        if let selected { target.remove(selected) }
         guard refresh || target != active else {
             return
         }
         generation += 1
         let token = generation
         active = target
-        guard !target.isEmpty else { session.restore()
+        guard !target.isEmpty else {
+            session.restore()
             return
         }
         session.hide(target) { [weak self] success in

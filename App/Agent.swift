@@ -107,7 +107,7 @@ final class Agent: NSObject, NSApplicationDelegate {
         desktop.scan(model, refresh: !model.tucked.isEmpty)
     }
 
-    @objc
+    @objc(mouseEntered:)
     private func mouseEntered(with _: NSEvent) {
         guard model.hover else {
             return
@@ -118,7 +118,7 @@ final class Agent: NSObject, NSApplicationDelegate {
         }
     }
 
-    @objc
+    @objc(mouseExited:)
     private func mouseExited(with _: NSEvent) { hovering?.cancel() }
 
     @objc
@@ -139,8 +139,9 @@ final class Agent: NSObject, NSApplicationDelegate {
         let edge = needed ? desktop.fallbackAnchor() : 0
         spare.place(before: edge)
         let left = spare.isVisible ? spare.frame.minX : abs(edge)
-        let keys = needed && left > 0 ? model
-            .replacements(displayed: desktop.displayedOwners()) : []
+        let displayed = needed ? desktop.displayedOwners() : []
+        model.reconcile(displayed: displayed)
+        let keys = needed && left > 0 ? model.replacements(displayed: displayed) : []
         outside.update(keys, before: left) { [weak self] key, secondary in
             self?.reveal(key, secondary: secondary)
         }
@@ -190,18 +191,20 @@ final class Agent: NSObject, NSApplicationDelegate {
     private func reveal(_ key: String, secondary: Bool) {
         popover.performClose(nil)
         pending?.cancel()
-        model.pause(true)
-        spare.orderOut(nil)
-        outside.clear()
+        model.select(key)
         pending = Task {
             try? await Task.sleep(for: .milliseconds(Timing.settle))
             guard !Task.isCancelled else {
                 return
             }
-            desktop.open(key, secondary: secondary)
+            if desktop.displayedOwners().contains(key) {
+                desktop.open(key, secondary: secondary)
+            } else {
+                desktop.activate(key)
+            }
             try? await Task.sleep(for: .seconds(Timing.reveal))
             if !Task.isCancelled {
-                model.pause(false)
+                model.select(nil)
             }
         }
     }

@@ -97,3 +97,27 @@ func `migrate old groups`() throws {
     #expect(!model.invalid)
     #expect(Pocket(session: FakeSession(), defaults: defaults).items == model.items)
 }
+
+@MainActor
+@Test
+func `temporary selection keeps other owners hidden`() throws {
+    let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+    let fake = FakeSession()
+    let model = Pocket(session: fake, defaults: defaults)
+    let apps: Set = ["one", "two", "outside"]
+    model.update(trusted: true, running: apps, found: apps)
+    model.move("one", stored: true, before: nil)
+    model.move("two", stored: true, before: nil)
+    model.select("outside")
+    #expect(fake.current == ["one", "two"])
+    model.select("one")
+    #expect(fake.current == ["two"])
+    model.select("two")
+    #expect(fake.current == ["one"])
+    model.select(nil)
+    #expect(fake.current == ["one", "two"])
+    #expect(model.items == ["one", "two"])
+    fake.restore()
+    model.reconcile(displayed: apps)
+    #expect(fake.current == ["one", "two"])
+}

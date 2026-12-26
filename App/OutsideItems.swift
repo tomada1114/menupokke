@@ -6,11 +6,6 @@ final class OutsideItems: NSObject {
     private var panels: [String: TrayPanel] = [:]
     private var activate: ((String, Bool) -> Void)?
 
-    func clear() {
-        for panel in panels.values { panel.orderOut(nil) }
-        panels.removeAll()
-    }
-
     func update(_ keys: [String], before edge: CGFloat, open: @escaping (String, Bool) -> Void) {
         activate = open
         for key in Set(panels.keys).subtracting(keys) {

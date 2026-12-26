@@ -86,6 +86,16 @@ public final class Desktop: BarSession {
         } catch { model.loginError = true }
     }
 
+    /// If macOS suppresses the original status item, request a normal app reopen.
+    public func activate(_ key: String) {
+        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: key).first,
+              let url = app.bundleURL
+        else {
+            return
+        }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+    }
+
     /// Requests the native action for the first matching icon.
     public func open(_ key: String, secondary: Bool) {
         guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: key).first

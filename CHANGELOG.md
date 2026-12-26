@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep other apps tucked during an individual request and route hover events to the correct AppKit selectors.
+
 ### Changed
 
 - One ordered pocket with permanent per-app removal and substitute icons for hidden owners.

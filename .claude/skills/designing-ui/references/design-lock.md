@@ -7,14 +7,11 @@ how it changes. Below the lock: what each field means and where its value lands 
 
 ## The lock
 
-In the template every field is "system default": the UI uses the system font, semantic
-system colors, standard controls, and system transitions only, so an app cut from it
-starts from no visual opinion. An app replaces this section with its own values after the
-bootstrap, before its second screen; changing a value later is an edit to this section,
-in place, in the pull request that changes the screens.
-
-Accent color, custom colors, type, spacing scale, density, corner radius, symbols,
-materials, window sizing, motion, copy style, app icon: system default.
+The system tray symbol opens a native transient popover with a compact five-column
+grid. Group headings appear only for multiple groups. Use native materials, semantic
+colors and text styles, app art, and the system accent. Respect Reduce Motion. The
+editor puts visible items on the left and saved groups on the right for direct dragging.
+Keep the restore action available even during a temporary reveal.
 
 ## Fields
 
@@ -44,8 +41,8 @@ The template keeps each view's metrics in a `private enum Layout` beside the vie
 (`ContentView`), because `no_magic_numbers` — on through `.swiftlint.yml`'s
 `opt_in_rules: all` — rejects a bare number in a view body. That stays the rule while
 only one view uses a value. Once a second view needs the same spacing or radius, move
-the lock's values into one internal type in `MyAppUI` — the lock names it — and have each
-`Layout` enum refer to it. They never go in `MyAppCore`: they are presentation, and Core
+the lock's values into one internal type in `MenuPokkeUI` — the lock names it — and have each
+`Layout` enum refer to it. They never go in `MenuPokkeCore`: they are presentation, and Core
 does not import SwiftUI.
 
 ## An app's lock, sketched

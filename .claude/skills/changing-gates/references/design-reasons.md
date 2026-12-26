@@ -14,9 +14,9 @@ lists the underlying commands.
 
 ## The coverage floor measures Core only, by lines and functions
 
-`MyAppCore` holds all logic and imports no UI or OS-integration framework, so a numeric
+`MenuPokkeCore` holds all logic and imports no UI or OS-integration framework, so a numeric
 floor on it is honest for a GUI app: it measures the code that can regress silently.
-Putting the floor on `MyAppUI` or `MyAppPlatform` would instead invite meaningless view
+Putting the floor on `MenuPokkeUI` or `MenuPokkePlatform` would instead invite meaningless view
 tests and gate on whether a human ran `just test-local` (`changing-gates` ›
 `scripts/coverage.sh`). Swift's llvm-cov has no dependable branch metric, so the gate
 uses line coverage, plus function coverage so a Core function no test calls cannot hide

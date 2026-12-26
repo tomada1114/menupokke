@@ -1,7 +1,7 @@
 ---
 name: integrating-system-apis
 description: >
-  Covers calling a macOS system API from MyAppPlatform under Swift 6 strict concurrency:
+  Covers calling a macOS system API from MenuPokkePlatform under Swift 6 strict concurrency:
   where the port, the adapter, the fake, and the local-machine test go; a C callback
   carrying self through a refcon with Unmanaged; MainActor.assumeIsolated versus a Task
   hop; @preconcurrency import; non-Sendable CF types; teardown order. Use when adding a
@@ -16,7 +16,7 @@ description: >
 
 # Integrating System APIs
 
-**Owns:** calling a macOS system API from `MyAppPlatform` — which mechanism, how its C
+**Owns:** calling a macOS system API from `MenuPokkePlatform` — which mechanism, how its C
 callback survives Swift 6, how a TCC grant behaves, what may be tested where, and
 which package, if any, an integration is worth.
 **Does not own:** whether the app may be sandboxed at all or what shape it takes
@@ -32,16 +32,16 @@ description, including why logging is the one OS facility that is not a port:
 
 | Piece | Where | Worked example |
 |---|---|---|
-| Port: a `Sendable` protocol, value types in and out | `Packages/MyAppKit/Sources/MyAppCore/` | `FrontmostAppProviding.swift` |
-| Adapter: the OS framework import, translation only | `Packages/MyAppKit/Sources/MyAppPlatform/` | `WorkspaceFrontmostAppProvider.swift` |
-| Fake: a real implementation answering from test data | `Tests/MyAppTestSupport/` | `FakeFrontmostAppProvider.swift` |
-| Local-machine test: the adapter against the real OS | `Tests/MyAppPlatformTests/` | `WorkspaceFrontmostAppProviderTests.swift` |
-| Contract: the port's promises, run against the fake and the adapter | `Tests/MyAppTestSupport/` | `FrontmostAppProvidingContract.swift` |
+| Port: a `Sendable` protocol, value types in and out | `Packages/MenuPokkeKit/Sources/MenuPokkeCore/` | `FrontmostAppProviding.swift` |
+| Adapter: the OS framework import, translation only | `Packages/MenuPokkeKit/Sources/MenuPokkePlatform/` | `WorkspaceFrontmostAppProvider.swift` |
+| Fake: a real implementation answering from test data | `Tests/MenuPokkeTestSupport/` | `FakeFrontmostAppProvider.swift` |
+| Local-machine test: the adapter against the real OS | `Tests/MenuPokkePlatformTests/` | `WorkspaceFrontmostAppProviderTests.swift` |
+| Contract: the port's promises, run against the fake and the adapter | `Tests/MenuPokkeTestSupport/` | `FrontmostAppProvidingContract.swift` |
 
 Write the port first. Its signature is where you decide what the OS type collapses into,
 and an adapter written before its port almost always leaks one: `CGEvent`, `AXUIElement`,
 `NSRunningApplication`, `EventHotKeyRef`, and `CFMachPort` are all non-`Sendable`, all
-banned from `MyAppCore` by `.swiftlint.yml`'s `no_ui_import_in_core` and
+banned from `MenuPokkeCore` by `.swiftlint.yml`'s `no_ui_import_in_core` and
 `ArchitectureBoundaryTests`, and all better as a `struct` Core owns.
 
 Put the isolation in the port too. Nearly every OS mechanism here is bound to one run
@@ -123,7 +123,7 @@ document.
   loop and its fix, and what can and cannot be tested where.
 - [references/ports-and-adapters.md](references/ports-and-adapters.md) when adding a
   port or deciding whether something needs one — the five pieces in full, the
-  composition root, why `MyAppPlatform` sits outside the coverage floor, and why
+  composition root, why `MenuPokkePlatform` sits outside the coverage floor, and why
   logging is not a port.
 - [references/optional-dependencies.md](references/optional-dependencies.md) before
   reaching for a package — why the template ships none, and the vetted verdicts for
@@ -131,7 +131,7 @@ document.
 
 ## Before you call it done
 
-- [ ] The port takes and returns Core value types only, and `MyAppCore` imports no OS
+- [ ] The port takes and returns Core value types only, and `MenuPokkeCore` imports no OS
       framework (`just test` runs `ArchitectureBoundaryTests`; `just lint` runs
       `no_ui_import_in_core`).
 - [ ] Every `passRetained` has exactly one `release()` on every exit path, including
@@ -140,10 +140,19 @@ document.
       owner can go away.
 - [ ] Every decision — what to show while ungranted, when to prompt, what a press means —
       is in Core behind the port, with a Core test against a fake.
-- [ ] The adapter has a `.requiresLocalMachine` test in `Tests/MyAppPlatformTests`, and
+- [ ] The adapter has a `.requiresLocalMachine` test in `Tests/MenuPokkePlatformTests`, and
       the pull request carries its `just test-local` output. No gate produces it
       (`changing-gates`' `references/enforcement-layers.md`).
-- [ ] The port's fake and its contract function live in `Tests/MyAppTestSupport`, and
-      the contract runs against both the fake (`MyAppCoreTests`) and the adapter
-      (`MyAppPlatformTests`).
+- [ ] The port's fake and its contract function live in `Tests/MenuPokkeTestSupport`, and
+      the contract runs against both the fake (`MenuPokkeCoreTests`) and the adapter
+      (`MenuPokkePlatformTests`).
 - [ ] No new `@unchecked Sendable`, `nonisolated(unsafe)`, or `try!`.
+
+
+## MenuPokke desktop
+
+BarSession replaces one process-scoped macOS 27 visibility lease. Desktop checks
+Accessibility and uses PokkeNative to resolve MenuBarAgent children by PID. Use
+a disposable status item for integration tests. Never edit Control Center files.
+Check both target visibility and collateral effects. Keep the manual reveal path
+when the owner lacks an Accessibility action or the hit test fails.

@@ -17,7 +17,7 @@ keeping a second copy that goes stale.
 
 This is a macOS SwiftUI app built from a strict template: XcodeGen generates the
 Xcode project from `project.yml`, all real code lives in a local Swift package
-(`Packages/MyAppKit`), and quality gates (SwiftLint strict, SwiftFormat, Swift 6
+(`Packages/MenuPokkeKit`), and quality gates (SwiftLint strict, SwiftFormat, Swift 6
 language mode, an 80% line-coverage and a 75% function-coverage floor on the Core
 module) are enforced from day one.
 
@@ -27,41 +27,28 @@ is no separate architecture or roadmap document (`updating-docs`).
 
 ## Product
 
-**TODO: in the template this section is a placeholder.** It is the one part of this
-file about the application rather than the harness, so every repository cut from the
-template writes its own: without it an agent implementing an issue here has no in-repo
-answer to "is this in scope?". Fill in every `TODO:` below right after the rename
-(`README.md`'s "Using This Template", step 3) — once `scripts/bootstrap.sh` has run,
-`just check-harness` fails while one is left
-(`scripts/checks/product-section-filled.sh`).
+MenuPokke helps a Mac owner keep frequently used items visible while storing
+other running apps in an ordered pocket. Click the tray, then an icon to open it.
+The layout survives logout and late launches so organization is a one-time task.
 
-- **What it is, and who it is for** — TODO: one paragraph. The problem it solves, and
-  whose problem that is.
-- **The core interaction** — TODO: the one thing a user does most. If the app does not
-  do this well, nothing else about it matters.
-- **Non-goals** — TODO: what this app deliberately does not do, even where it would be
-  easy. A first version's cut list is longer than its feature list, and this is the
-  line an eager implementer crosses first: moving anything from here to a goal is a
-  human's decision, not an implementer's.
-- **Why it is shaped this way** — TODO: the reasoning behind the three entries above,
-  in the present tense — why this audience, why this interaction comes first, and why
-  each non-goal stays out — so a reader finds why and not only what. It is rewritten
-  when the reasoning changes, not appended to ("Before changing the architecture").
+**Non-goals** include controlling individual icons within an app, changing system
+preferences, syncing layouts, and managing Apple modules. A transient lease keeps
+recovery simple. Quit or show all to return to the original bar.
 
 ## Quick Reference
 
 ```bash
 just install   # Install pinned tools (mise), git hooks, and generate the Xcode project
-just generate  # Regenerate MyApp.xcodeproj from project.yml
+just generate  # Regenerate MenuPokke.xcodeproj from project.yml
 just fmt       # Format code (swiftformat)
 just fix       # Format, auto-fix SwiftLint violations, then run just lint
 just lint      # Lint (scripts/lint.sh: swiftformat --lint + swiftlint --strict + shellcheck + actionlint + typos)
 just verify-hooks  # Verify the git hooks are installed and executable (scripts/verify-hooks.sh)
 just test-scripts  # Run the plain-bash tests for scripts/ and the skills' Python suites (scripts/tests/run.sh)
 just check-harness # Re-assert the harness's claims about itself (scripts/checks/run-all.sh)
-just test      # Run tests with the 80% line / 75% function coverage floors on MyAppCore
+just test      # Run tests with the 80% line / 75% function coverage floors on MenuPokkeCore
 just test-fast CounterTests  # Run only the matching tests, no coverage floor (iteration only)
-just test-local    # Run the local-machine adapter tests (MyAppPlatformTests) CI cannot run
+just test-local    # Run the local-machine adapter tests (MenuPokkePlatformTests) CI cannot run
 just preview   # Render SwiftUI fixtures in light and dark without opening the app
 just build     # Build the app (Debug)
 just run       # Build (Debug), quit any running instance, and launch the fresh build
@@ -91,18 +78,18 @@ job call.
 
 | What you changed | The narrowest check that can fail |
 |---|---|
-| A Swift file under `Packages/MyAppKit/Sources/MyAppCore/` | `just test` |
-| A test under `Packages/MyAppKit/Tests/MyAppCoreTests/` | `just test` |
-| A view under `Packages/MyAppKit/Sources/MyAppUI/`, or anything under `App/` | `just build` |
-| An adapter under `Packages/MyAppKit/Sources/MyAppPlatform/` | `just test` (it compiles under `swift test`); then `just test-local` for its real-OS test, whose output goes in the PR; `just build` if `App/` wires it |
-| A test under `Packages/MyAppKit/Tests/MyAppPlatformTests/` | `just test-local` (`just test` and CI report these skipped — they are human-run) |
-| A fake or a port contract under `Packages/MyAppKit/Tests/MyAppTestSupport/` | `just test` (the contract against the fake); then `just test-local` (the contract against the real adapter) |
+| A Swift file under `Packages/MenuPokkeKit/Sources/MenuPokkeCore/` | `just test` |
+| A test under `Packages/MenuPokkeKit/Tests/MenuPokkeCoreTests/` | `just test` |
+| A view under `Packages/MenuPokkeKit/Sources/MenuPokkeUI/`, or anything under `App/` | `just build` |
+| An adapter under `Packages/MenuPokkeKit/Sources/MenuPokkePlatform/` | `just test` (it compiles under `swift test`); then `just test-local` for its real-OS test, whose output goes in the PR; `just build` if `App/` wires it |
+| A test under `Packages/MenuPokkeKit/Tests/MenuPokkePlatformTests/` | `just test-local` (`just test` and CI report these skipped — they are human-run) |
+| A fake or a port contract under `Packages/MenuPokkeKit/Tests/MenuPokkeTestSupport/` | `just test` (the contract against the fake); then `just test-local` (the contract against the real adapter) |
 | Formatting or style of any Swift file | `just lint` |
 | A SwiftLint or SwiftFormat violation that may be auto-fixable | `just fix` (formats, runs `swiftlint --fix`, then `just lint` reports what still needs a hand edit) |
 | One Core suite, while iterating | `just test-fast <filter>` (e.g. `just test-fast CounterTests`) — no coverage floor, so finish with `just test` |
-| `Packages/MyAppKit/Sources/MyAppCore/Resources/Localizable.xcstrings`, or a `LocalizedStringResource` in Core | `just test` (`LocalizationTests` scans Core's `LocalizedStringResource(…)` calls and holds their keys and English to the catalog); `just build` to compile the catalog into the app |
+| `Packages/MenuPokkeKit/Sources/MenuPokkeCore/Resources/Localizable.xcstrings`, or a `LocalizedStringResource` in Core | `just test` (`LocalizationTests` scans Core's `LocalizedStringResource(…)` calls and holds their keys and English to the catalog); `just build` to compile the catalog into the app |
 | `project.yml`, or `Config/Debug.xcconfig` | `just generate && just build` |
-| A rendering fixture under `Packages/MyAppKit/Tests/MyAppRenderingTests/` | `just preview`, then inspect both appearances |
+| A rendering fixture under `Packages/MenuPokkeKit/Tests/MenuPokkeRenderingTests/` | `just preview`, then inspect both appearances |
 | A test under `LaunchUITests/`, or launch behavior | `just uitest` |
 | The Release configuration, or anything only a Release launch shows | `just smoke` |
 | Behavior only the running app shows (a view's wiring, an OS integration, a log line) | `just run`, then `just logs` — no gate asserts it, so the PR carries the evidence instead (the `running-the-app` skill) |
@@ -121,29 +108,29 @@ job call.
 
 ```
 App/                        # Thin shell: @main entry point + resources, NO logic.
-                            #   The composition root: builds MyAppPlatform adapters
+                            #   The composition root: builds MenuPokkePlatform adapters
                             #   and hands them to Core view models
-Packages/MyAppKit/
-├── Sources/MyAppCore/      # Domain logic + view models + the ports (protocols) OS
+Packages/MenuPokkeKit/
+├── Sources/MenuPokkeCore/      # Domain logic + view models + the ports (protocols) OS
 │                           #   code is reached through — platform-agnostic, no
 │                           #   SwiftUI/AppKit/UIKit/Cocoa/ApplicationServices/
 │                           #   Carbon/ServiceManagement import (enforced by lint
 │                           #   and test), coverage-gated at 80% of lines
 │                           #   and 75% of functions
-├── Sources/MyAppUI/        # SwiftUI views — thin, delegate to Core view models
-├── Sources/MyAppPlatform/  # OS-integration adapters behind Core ports (AppKit and
+├── Sources/MenuPokkeUI/        # SwiftUI views — thin, delegate to Core view models
+├── Sources/MenuPokkePlatform/  # OS-integration adapters behind Core ports (AppKit and
 │                           #   friends) — translation only, no domain logic, and
 │                           #   deliberately outside the coverage floor
-├── Tests/MyAppTestSupport/ # Test code the test targets share: each port's fake and
+├── Tests/MenuPokkeTestSupport/ # Test code the test targets share: each port's fake and
 │                           #   its contract function — a library target no product
 │                           #   exports and no shipped module imports (enforced by
 │                           #   test), outside the coverage floor
-├── Tests/MyAppCoreTests/   # Swift Testing suites — CI-run, coverage-gated
-├── Tests/MyAppRenderingTests/
+├── Tests/MenuPokkeCoreTests/   # Swift Testing suites — CI-run, coverage-gated
+├── Tests/MenuPokkeRenderingTests/
 │                           # Opt-in SwiftUI previews using Core, UI and test fakes.
 │                           #   No Platform or App dependency, so layout checks can run
 │                           #   without a desktop interaction or real user data.
-└── Tests/MyAppPlatformTests/
+└── Tests/MenuPokkePlatformTests/
                             # Adapter tests against the real OS — opt-in and human-run
                             #   (`just test-local`), reported as skipped everywhere else
 LaunchUITests/              # XCUITest launch guarantee (XCTest by necessity)
@@ -152,33 +139,33 @@ Config/Debug.xcconfig       # Debug-only build settings project.yml cannot expre
                             #   Config/Local.xcconfig (a local signing identity)
 ```
 
-- All real code lives in `Packages/MyAppKit`, so its tests run with plain `swift test` —
+- All real code lives in `Packages/MenuPokkeKit`, so its tests run with plain `swift test` —
   no simulator, no signing, no Xcode project (precedent: pointfreeco's isowords). `App/`
   holds only the `@main` entry point, resources, and the wiring
-- New logic goes in `MyAppCore` with tests; views only render Core state. Keeping logic
+- New logic goes in `MenuPokkeCore` with tests; views only render Core state. Keeping logic
   out of views is what makes the coverage floor honest: it measures the code that can
   regress silently, not SwiftUI layout
 - Words a person reads come from a Core view model as a `LocalizedStringResource`, with
-  the key in `MyAppCore`'s `Localizable.xcstrings` (`localizing-the-app`)
+  the key in `MenuPokkeCore`'s `Localizable.xcstrings` (`localizing-the-app`)
 - The dependency direction is one-way: Core ← UI and Core ← Platform, both ← App.
-  `MyAppUI` and `MyAppPlatform` are siblings and never import each other
-- OS integration goes in `MyAppPlatform` as an adapter behind a `Sendable` port Core
+  `MenuPokkeUI` and `MenuPokkePlatform` are siblings and never import each other
+- OS integration goes in `MenuPokkePlatform` as an adapter behind a `Sendable` port Core
   declares; a Core test substitutes a fake for that port, and `App/` picks the real one.
   Adapters translate and never decide — a decision belongs in Core, which is why
   Platform stays outside the coverage floor (`scripts/coverage.sh` measures Core only).
   The worked example is `FrontmostAppProviding` / `WorkspaceFrontmostAppProvider`
   (`integrating-system-apis`' `references/ports-and-adapters.md`)
-- The translation an adapter does *is* checked, just not by a gate: `Tests/MyAppPlatformTests`
+- The translation an adapter does *is* checked, just not by a gate: `Tests/MenuPokkePlatformTests`
   runs it against the real OS behind the `.requiresLocalMachine` opt-in, so a human runs
   it with `just test-local` and puts the output in the PR, while `just test` and CI
   report those tests as skipped (`tdd`'s `references/writing-tests.md` › Where a Test Goes)
 - A fake keeps the port's promises only while something checks it against the adapter:
-  each port's fake and one contract function live in `Tests/MyAppTestSupport`, which
-  `MyAppCoreTests` runs against the fake (`just test`) and `MyAppPlatformTests` against
+  each port's fake and one contract function live in `Tests/MenuPokkeTestSupport`, which
+  `MenuPokkeCoreTests` runs against the fake (`just test`) and `MenuPokkePlatformTests` against
   the real adapter (`just test-local`) (`tdd`'s `references/writing-tests.md` › One Contract Suite
   per Port). It is test code: no shipped module imports it, which
   `ArchitectureBoundaryTests` enforces
-- `MyAppCore` never imports SwiftUI, AppKit, UIKit, Cocoa, ApplicationServices, Carbon,
+- `MenuPokkeCore` never imports SwiftUI, AppKit, UIKit, Cocoa, ApplicationServices, Carbon,
   or ServiceManagement — in any spelling, including `@preconcurrency import AppKit` and
   `import struct SwiftUI.Color` — so it also serves an iOS target (`docs/adding-ios.md`).
   "Platform-agnostic" means free of those frameworks, not buildable on Linux: Foundation
@@ -189,20 +176,22 @@ Config/Debug.xcconfig       # Debug-only build settings project.yml cannot expre
   `os`/`OSLog` are deliberately *not* on that list — logging is neither a UI nor an
   OS-integration framework, so Core logs directly (`integrating-system-apis`'
   `references/ports-and-adapters.md` › "Logging is not a port")
-- Shipped code logs through `os.Logger`, declared once in `MyAppCore`'s `AppLog`;
+- Shipped code logs through `os.Logger`, declared once in `MenuPokkeCore`'s `AppLog`;
   `print`, `debugPrint`, and `NSLog` are rejected under `Packages/*/Sources/` and `App/`
   by `.swiftlint.yml`'s `no_print_in_sources` (`writing-swift` › Logging)
-- `MyApp.xcodeproj` is generated — edit `project.yml` instead. `project.yml` is
+- `MenuPokke.xcodeproj` is generated — edit `project.yml` instead. `project.yml` is
   declarative, diffable, and safe for a human or an agent to edit, where a raw
   `pbxproj` is a UUID graph that merge conflicts and agents silently corrupt; the
   generated project is treated like a lockfile-derived artifact. XcodeGen is a
   third-party tool with its own bus factor, but the manifest is simple enough to
   migrate away from
-- The template ships a windowed app — `WindowGroup`, a Dock tile, a launch test that
-  waits for a window — with the App Sandbox on. A menu-bar agent changes `project.yml`,
-  `App/MyAppApp.swift`, and `LaunchUITests/LaunchTests.swift`, and nothing below them
-  (`starting-an-app`'s `references/app-shapes.md`). An app states its shape, sandbox
-  posture, TCC permissions, distribution, and macOS floor here, each with its reason
+- MenuPokke uses an LSUIElement agent with one NSStatusItem, an NSPopover and an
+  editor. The build floor stays at 14 for tooling. Live management targets macOS 27
+  because MenuBarAgent and the private lease are version specific. This local build
+  runs outside App Sandbox for Accessibility. It uses neither screen recording nor
+  input monitoring. The BarSession port keeps the replaceable PokkeNative Objective-C
+  bridge behind Desktop. That internal target isolates dynamic selectors, AX ownership
+  and Carbon callbacks. Always release the lease on failure and exit.
 
 ### What is contract and what is private
 
@@ -213,14 +202,12 @@ else is private.
 
 | Contract | What depends on it | What changing it requires |
 |---|---|---|
-| **Core's public API** — every `public` declaration in `MyAppCore` | `MyAppUI`, `MyAppPlatform`, `App/`, and the tests, which all import `MyAppCore` as a separate module; `Package.swift` declares the library products so `App/` can link them, and nothing outside this repository does | Update every caller in the same pull request — the compiler finds them (`just build`, `just test`). A new public declaration carries a `///` saying why (the Review Checklist); a new port is a design change ("Before changing the architecture") |
+| **Core's public API** — every `public` declaration in `MenuPokkeCore` | `MenuPokkeUI`, `MenuPokkePlatform`, `App/`, and the tests, which all import `MenuPokkeCore` as a separate module; `Package.swift` declares the library products so `App/` can link them, and nothing outside this repository does | Update every caller in the same pull request — the compiler finds them (`just build`, `just test`). A new public declaration carries a `///` saying why (the Review Checklist); a new port is a design change ("Before changing the architecture") |
 | **The bundle identifier** — `PRODUCT_BUNDLE_IDENTIFIER` in `project.yml`, set by `scripts/bootstrap.sh` | Everything macOS keys by it on a user's Mac: the sandbox container that holds the app's `UserDefaults` and Application Support files, and its permission (TCC) grants; the log subsystem (`AppLog.subsystem`); and `just run`, `just logs`, and `just reset-permissions`, which read it through `scripts/bundle-id.sh` | Treat it as fixed once a build has left your machine: a new identifier is a new app to macOS, so the user's settings, files, and grants stay behind under the old one. Changing it is a human's decision and a design change; `project.yml` and `AppLog.subsystem` change together (`AppLogTests` fails otherwise), and a signing or entitlements change that goes with it needs the sign-off in "Security and human approval" |
 | **`UserDefaults` keys** — each key the app stores, and the type of its value | A user's saved preferences, read back by every later version | Renaming, removing, or retyping a key silently resets the user's value, because the old one is left unread. Read the old key and migrate it in Core, with a test that starts from the old value. Choosing `UserDefaults` at all is a persistence design change, written into the skill that owns persistence |
 | **File formats** — anything the app writes and reads back in a later version: a config file, saved state, a document | Files already on a user's disk, and for a hand-edited config (`integrating-system-apis`' `references/optional-dependencies.md` › "A human-editable config file"), the user who edits it | A new version still reads the old format — a version field and a migration in Core, with a test that decodes a sample of the previous format. The format and where it lives are a persistence design change, written into the skill that owns persistence. A cache the app can rebuild from scratch is private |
 
-The template ships no `UserDefaults` key, no file format, and so no persistence skill;
-the first key or format an app adds is where its persistence design change starts, and
-that change creates the skill that owns it (for example `persisting-data`).
+The UserDefaults contract is JSON Data under `pokke.layout.v1` (see `persisting-data`).
 
 **Private** is everything else: `internal` and `private` declarations, how an adapter
 talks to the OS behind its port, view structure, file and type layout, test helpers, and
@@ -279,10 +266,11 @@ Skills are authored in place under `.claude/skills/`, the path Claude Code reads
 
 | Skill | Load it when you are working on |
 |---|---|
+| `persisting-data` | saved groups, bundle assignments, and hover preference |
 | `smart-commit` | committing and pushing changes: grouping them into Conventional Commits, excluding sensitive files |
 | `create-pr` | opening or updating a pull request: the `just check` pre-check, title, template, and checklist |
 | `writing-swift` | any Swift file: value types, exhaustive switches, access control and `package`, where a constant lives, no force unwrap, `AppLog` and log privacy, Swift 6 concurrency |
-| `tdd` | a behavior change in `MyAppCore`, or any test: a failing Swift Testing test before the implementation, where a test goes, fakes and contract suites, edge cases (`references/writing-tests.md`) |
+| `tdd` | a behavior change in `MenuPokkeCore`, or any test: a failing Swift Testing test before the implementation, where a test goes, fakes and contract suites, edge cases (`references/writing-tests.md`) |
 | `configuring-the-project` | `project.yml`, `Package.swift`, `mise.toml`, `.xcode-version`, or an xcconfig: the dependency policy and allowed licenses, version requirements, project generation, a local signing identity, and how the tool pins move |
 | `designing-errors` | an `Error` type, a `throws`/`throws(E)` signature, a `do`/`catch`, or cancellation: Core error enums, typed throws, no user data in errors or logs, `CancellationError`, and mapping `OSStatus`/`NSError`/`AXError` in an adapter |
 | `changing-gates` | a file that enforces rather than implements: `.swiftlint.yml`, `.swiftformat`, `Package.swift`'s `strictSettings`, `mise.toml`, `.githooks/pre-commit`, `scripts/lint.sh`, `scripts/coverage.sh`, the `scripts/guard/` commit-time guard, or a workflow — and which gate would catch a change (`references/enforcement-layers.md`) |
@@ -291,13 +279,13 @@ Skills are authored in place under `.claude/skills/`, the path Claude Code reads
 | `updating-docs` | deciding whether a change owes a documentation update and which surface it lands on: `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/*.md`, a skill, or a `///` comment |
 | `writing-repo-scripts` | writing or testing a shell script under `scripts/`, `.githooks/pre-commit`, or `scripts/tests/`: why bash, refusing or skipping outside a git checkout, the stderr contract by example, and `scripts/tests/lib.sh` |
 | `running-the-app` | checking fixtures offscreen with `just preview`, seeing a change work in the real app with `just run` and confirming the running process is the fresh build, reading `just logs`, screenshotting a window, a throwaway XCUITest, the human hand-off for a TCC prompt, and the evidence a PR then carries |
-| `integrating-system-apis` | calling a macOS system API from `MyAppPlatform`: the port-and-adapter shape, choosing the mechanism (`CGEventTap`, `AXObserver`, a Carbon hotkey), a C callback's refcon and teardown under Swift 6 strict concurrency, TCC-gated permissions (Accessibility, Input Monitoring, Screen Recording), what can be tested where, and the vetted optional packages |
-| `designing-core-logic` | shaping logic in `MyAppCore`: injecting time (`Clock`, a `() -> Date`), `Locale`, and a `RandomNumberGenerator`; one `Tuning` type for tunables; action-shaped `@Observable` view models, replaceable reads with `LatestLoad`, and choosing a state model |
+| `integrating-system-apis` | calling a macOS system API from `MenuPokkePlatform`: the port-and-adapter shape, choosing the mechanism (`CGEventTap`, `AXObserver`, a Carbon hotkey), a C callback's refcon and teardown under Swift 6 strict concurrency, TCC-gated permissions (Accessibility, Input Monitoring, Screen Recording), what can be tested where, and the vetted optional packages |
+| `designing-core-logic` | shaping logic in `MenuPokkeCore`: injecting time (`Clock`, a `() -> Date`), `Locale`, and a `RandomNumberGenerator`; one `Tuning` type for tunables; action-shaped `@Observable` view models, replaceable reads with `LatestLoad`, and choosing a state model |
 | `designing-ui` | how a screen looks: HIG-based craft rules (system text styles, semantic and accent colors, light and dark, contrast, SF Symbols, window sizing, menu commands and shortcuts, motion, copy) and the app's design lock, held in its `references/design-lock.md` |
-| `building-swiftui-screens` | a view in `MyAppUI`: a thin renderer over a `MyAppCore` `@Observable` view model (how it holds its model, what `body` may contain), `#Preview` per state, accessibility identifiers and labels, Reduce Motion, keyboard reachability, and verifying a screen |
+| `building-swiftui-screens` | a view in `MenuPokkeUI`: a thin renderer over a `MenuPokkeCore` `@Observable` view model (how it holds its model, what `body` may contain), `#Preview` per state, accessibility identifiers and labels, Reduce Motion, keyboard reachability, and verifying a screen |
 | `starting-an-app` | turning this template into a new app: `scripts/bootstrap.sh`'s rename, what the new repository keeps, its `just labels` and `just ruleset` setup, choosing the app shape (windowed or menu-bar agent), and deciding the sandbox posture |
 | `shipping-issues` | shipping the open issue backlog: ranking issues by `priority: P0`-`P3`, implementing the top one, reviewing it with `/code-review`, and taking its PR through CI to merge |
-| `localizing-the-app` | a string a person reads: the String Catalog `Localizable.xcstrings` in `MyAppCore`, `defaultLocalization`, Core view models returning `LocalizedStringResource` (`bundle: .module`), `Text(verbatim:)` in `MyAppUI`, keeping the catalog and `LocalizationTests` in step, `xcodebuild -exportLocalizations`, plurals, and what adding a language involves |
+| `localizing-the-app` | a string a person reads: the String Catalog `Localizable.xcstrings` in `MenuPokkeCore`, `defaultLocalization`, Core view models returning `LocalizedStringResource` (`bundle: .module`), `Text(verbatim:)` in `MenuPokkeUI`, keeping the catalog and `LocalizationTests` in step, `xcodebuild -exportLocalizations`, plurals, and what adding a language involves |
 | `merging-dependency-prs` | landing open Dependabot (SwiftPM, GitHub Actions) and Renovate (`mise.toml`) PRs: the security checklist, one human approval for a listed batch of passing PRs, and a combined branch for conflicting bumps |
 
 ### Which skill for which file
@@ -308,10 +296,10 @@ paths match, and tell a sub-agent you hand the work to do the same:
 | What you touch | Load |
 |---|---|
 | Any Swift file under `Packages/` or `App/` | `writing-swift` |
-| `Sources/MyAppCore/` | `tdd`, and `designing-core-logic` |
-| `Sources/MyAppUI/` | `building-swiftui-screens`; `designing-ui` when the look changes |
-| `Sources/MyAppPlatform/` | `integrating-system-apis` |
-| A test, a fake, or a contract under `Packages/MyAppKit/Tests/` or `LaunchUITests/` | `tdd` with its `references/writing-tests.md` |
+| `Sources/MenuPokkeCore/` | `tdd`, and `designing-core-logic` |
+| `Sources/MenuPokkeUI/` | `building-swiftui-screens`; `designing-ui` when the look changes |
+| `Sources/MenuPokkePlatform/` | `integrating-system-apis` |
+| A test, a fake, or a contract under `Packages/MenuPokkeKit/Tests/` or `LaunchUITests/` | `tdd` with its `references/writing-tests.md` |
 | `project.yml`, `Config/*.xcconfig`, `Package.swift`, `Package.resolved`, `mise.toml`, `.xcode-version` | `configuring-the-project` |
 | `.swiftlint.yml`, `.swiftformat`, `scripts/coverage.sh`, `scripts/lint.sh`, `scripts/guard/`, `.githooks/`, a workflow | `changing-gates` |
 | Any script under `scripts/` | `writing-repo-scripts` |
@@ -338,7 +326,7 @@ Get a human's sign-off before acting on any of these. No file in this repository
 blocks them mechanically today — this section is the rule itself, not a description
 of a check that enforces it.
 
-- Touching `App/MyApp.entitlements`, a signing identity — including the Debug
+- Touching `App/MenuPokke.entitlements`, a signing identity — including the Debug
   signing `Config/Debug.xcconfig` and `project.yml` set up — or any signing,
   notarization, or release secret. Creating your own `Config/Local.xcconfig` is not
   such a change: it is gitignored, never committed, and changes nobody else's build.
@@ -414,7 +402,7 @@ Before submitting a PR:
 1. `just check` passes (every step of the justfile's `check` recipe)
 2. New public APIs have `///` doc comments explaining *why*
 3. Tests cover the new functionality (happy path AND error path); a change under
-   `Sources/MyAppPlatform/` also carries `just test-local` output in the PR, since no
+   `Sources/MenuPokkePlatform/` also carries `just test-local` output in the PR, since no
    gate runs those tests
 4. No new dependencies without justification (`configuring-the-project`)
 5. User-facing changes have a `CHANGELOG.md` entry under `[Unreleased]`

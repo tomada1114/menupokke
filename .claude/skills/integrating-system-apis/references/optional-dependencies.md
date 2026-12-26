@@ -19,7 +19,7 @@ When a real need appears, these are vetted starting points.
 
 Four needs turn up in nearly every hotkey-driven or menu-bar app, and each one's
 zero-dependency answer is stated first on purpose. In this layout that answer is an
-adapter in `MyAppPlatform` behind a Core port ([ports-and-adapters.md](ports-and-adapters.md))
+adapter in `MenuPokkePlatform` behind a Core port ([ports-and-adapters.md](ports-and-adapters.md))
 — usually less code than integrating a package, and it keeps the decision in Core where
 the coverage floor sees it. Reach for a package only when the "worth it when" sentence
 describes your app.
@@ -33,7 +33,7 @@ answer for your app.
 
 **Global hotkeys.** Carbon's `RegisterEventHotKey` is still the supported API for a
 system-wide shortcut, and wrapping it costs roughly sixty lines: an adapter in
-`MyAppPlatform` that installs one `EventHandlerUPP`, keeps an id→handler dictionary,
+`MenuPokkePlatform` that installs one `EventHandlerUPP`, keeps an id→handler dictionary,
 and hands Core a `Sendable` port. `Carbon` is one of the frameworks Core may not
 import, which is why the adapter is the shape rather than a workaround. A package is
 worth it when your users rebind shortcuts in the UI — the recorder control, its
@@ -44,11 +44,11 @@ the registration.
   MIT; 3.1.0 released 2026-09-11; not archived; floor `.macOS(.v10_15)`, at or below
   this package's `.macOS(.v14)`; one Swift target, no binary target, no build plugin,
   no package dependencies. It ships AppKit and SwiftUI recorder views, so it belongs to
-  `MyAppUI` and `MyAppPlatform` — its types must not reach Core.
+  `MenuPokkeUI` and `MenuPokkePlatform` — its types must not reach Core.
 
 **Launch at login.** No package. `SMAppService.mainApp.register()` (ServiceManagement,
 macOS 13+, below this package's macOS 14 floor) is the entire API, with
-`SMAppService.mainApp.status` to read it back; it lives in a `MyAppPlatform` adapter
+`SMAppService.mainApp.status` to read it back; it lives in a `MenuPokkePlatform` adapter
 because `ServiceManagement` is also on Core's blocked-import list. Do not add
 `sindresorhus/LaunchAtLogin`: that repository now redirects to `LaunchAtLogin-Legacy`
 and is archived (last release v5.0.2, 2024-06-25), so it fails the checklist's
@@ -60,7 +60,7 @@ the job.
 
 **A human-editable config file.** `Codable` plus `JSONEncoder`/`JSONDecoder` from
 Foundation covers it: set `outputFormatting` to `[.prettyPrinted, .sortedKeys]` so the
-file diffs cleanly, decode into a Core value type, and let a `MyAppPlatform` adapter
+file diffs cleanly, decode into a Core value type, and let a `MenuPokkePlatform` adapter
 own the path under `~/Library/Application Support`. A package is worth it when the file
 is a contract with the user rather than an implementation detail — when they are
 expected to edit it by hand and want comments and trailing commas, which JSON has

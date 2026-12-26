@@ -32,22 +32,22 @@ excluded:
   - .build
   - "**/.build"
   - build
-  - MyApp.xcodeproj
+  - MenuPokke.xcodeproj
   - .claude/worktrees  # other branches' checkouts, each linted from its own root
 
 custom_rules:
-  # MyAppCore stays free of UI and OS-integration frameworks (AGENTS.md › Architecture):
-  # an adapter that needs one belongs in MyAppPlatform, behind a Core-declared port.
+  # MenuPokkeCore stays free of UI and OS-integration frameworks (AGENTS.md › Architecture):
+  # an adapter that needs one belongs in MenuPokkePlatform, behind a Core-declared port.
   # `os`/`OSLog` are NOT on this list — logging is neither, and Core logs through
   # AppLog (integrating-system-apis' references/ports-and-adapters.md › "Logging is not
-  # a port"). Enforced twice: here, and by ArchitectureBoundaryTests in MyAppCoreTests —
+  # a port"). Enforced twice: here, and by ArchitectureBoundaryTests in MenuPokkeCoreTests —
   # change both module lists together.
   # No match_kinds: the ^\s* anchor already skips `// import …` comments, and a kind
   # filter would drop the attributed-import case.
   no_ui_import_in_core:
-    included: 'Packages/MyAppKit/Sources/MyAppCore/.+\.swift$'
+    included: 'Packages/MenuPokkeKit/Sources/MenuPokkeCore/.+\.swift$'
     regex: '^\s*((@[\w()]+|public|package|internal|fileprivate|private)\s+)*import\s+((typealias|struct|class|enum|protocol|let|var|func)\s+)?`?(SwiftUI|AppKit|UIKit|Cocoa|ApplicationServices|Carbon|ServiceManagement)\b'
-    message: "MyAppCore must not import SwiftUI, AppKit, UIKit, Cocoa, ApplicationServices, Carbon, or ServiceManagement — it stays UI- and OS-integration-free; put the adapter in MyAppPlatform behind a Core port (AGENTS.md › Architecture)."
+    message: "MenuPokkeCore must not import SwiftUI, AppKit, UIKit, Cocoa, ApplicationServices, Carbon, or ServiceManagement — it stays UI- and OS-integration-free; put the adapter in MenuPokkePlatform behind a Core port (AGENTS.md › Architecture)."
     severity: error
 
   # Shipped code logs through AppLog (os.Logger), never stdout: a .app launched the way
@@ -59,12 +59,12 @@ custom_rules:
   # including one literally named `App` or `DemoApp`, which is what scripts/bootstrap.sh
   # produces. Matching a path *suffix* is also what keeps the rule firing over the temp
   # tree the pre-commit hook exports with `git checkout-index --prefix=`.
-  #   - `App/[^/]+\.swift$` — the app shell is flat (App/MyAppApp.swift), so exactly one
+  #   - `App/[^/]+\.swift$` — the app shell is flat (App/MenuPokkeApp.swift), so exactly one
   #     component may follow. A checkout under `~/App/` therefore cannot drag anything
   #     deeper into the rule.
   #   - `Packages/[^/]+/Sources/[^/]+/.+\.swift$` — a package's module directory and
   #     everything under it, so `Packages/*/Tests/` cannot match this alternative.
-  #   - `excluded` then spares any `*Tests/` directory outright (MyAppCoreTests,
+  #   - `excluded` then spares any `*Tests/` directory outright (MenuPokkeCoreTests,
   #     LaunchUITests), so even a pathological ancestor path cannot make the rule fire
   #     in a test target. Test code prints freely.
   #

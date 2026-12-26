@@ -4,7 +4,7 @@ description: >
   Decides whether a change owes a documentation update and which surface it lands on:
   README.md, AGENTS.md, CONTRIBUTING.md, CHANGELOG.md, docs/getting-started.md,
   docs/adding-ios.md, docs/distribution.md, a skill under .claude/skills/, or a /// doc
-  comment in Packages/MyAppKit/Sources. Use when triaging whether a pull request needs a
+  comment in Packages/MenuPokkeKit/Sources. Use when triaging whether a pull request needs a
   document changed or a CHANGELOG entry, when a rule, a just recipe, a design decision,
   or an architecture boundary moved and it is unclear which file owns it,
   when the quickstart or setup steps drifted, or when deciding that an internal refactor
@@ -81,7 +81,7 @@ another's content.
 - `.claude/skills/<name>/SKILL.md` and its `references/` — the conventions of one kind of
   change, loaded on demand, and the design of the subject it owns, with the reasoning.
   `authoring-skills` owns how one is written and checked.
-- `///` doc comments in `Packages/MyAppKit/Sources/**` — a symbol's contract: the "why",
+- `///` doc comments in `Packages/MenuPokkeKit/Sources/**` — a symbol's contract: the "why",
   not what the signature already says (`writing-swift`). Public API carries one
   (`CONTRIBUTING.md`'s "Code Standards"); this skill owns only whether one is owed.
 
@@ -114,7 +114,7 @@ neither should anything else.
 
 Document non-obvious behavior, architecture decisions, and trade-offs. Do not restate
 what the code or the type system already says — the same principle `///` comments follow
-in `Packages/MyAppKit/Sources/**`. If a reader could get the fact from the signature or
+in `Packages/MenuPokkeKit/Sources/**`. If a reader could get the fact from the signature or
 from running the code, it does not need a sentence here.
 
 ## Fact discipline
@@ -146,11 +146,11 @@ stays silent.
 
 That leaves a discipline instead. Keep a fenced example to something a reader can check
 by eye — a command, a path, a short snippet. When the example has to be runnable, put the
-runnable thing where a test already calls it — `Packages/MyAppKit/Sources/MyAppCore/`
+runnable thing where a test already calls it — `Packages/MenuPokkeKit/Sources/MenuPokkeCore/`
 under `just test`, or a script under `scripts/` with its `scripts/tests/` file — and have
 the document point at it rather than copy it.
 
 ## The generated project is off-limits
 
-`MyApp.xcodeproj` is generated from `project.yml` and is never documented as if it were a
+`MenuPokke.xcodeproj` is generated from `project.yml` and is never documented as if it were a
 source file.

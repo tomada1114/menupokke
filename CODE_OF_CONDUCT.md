@@ -47,7 +47,7 @@ an individual is officially representing the community in public spaces.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported privately to the maintainer at <you@example.com>. Conduct reports are
+reported privately to the maintainer at <68495563+tomada1114@users.noreply.github.com>. Conduct reports are
 not handled through the public issue tracker — reporters deserve privacy.
 
 All complaints will be reviewed and investigated promptly and fairly.

@@ -1,150 +1,48 @@
-# my-app
+# MenuPokke
 
-[![CI](https://github.com/your-username/my-app/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/my-app/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/your-username/my-app/badge)](https://scorecard.dev/viewer/?uri=github.com/your-username/my-app)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+macOS 27 のメニューバーに、よく使うアイコンだけを残すための個人向けツールです。
+トレイのアイコンをクリックするか、Control + Option + P でポケットを開きます。
 
-A strict, supply-chain-hardened GitHub template for open-source macOS apps.
-It ships as a working counter app: XcodeGen project, thin app shell over a
-local Swift package, Swift Testing suite with an enforced coverage floor, an
-XCUITest launch guarantee, and hardened CI — all from the first commit.
+## 使い方
 
-Most popular OSS macOS apps ship without CI-gated tests, SECURITY.md,
-Dependabot, or pinned actions. This template starts with all of them.
+1. 起動してアクセシビリティを許可します。許可するまで収納しません。
+2. 設定の左側でアプリの「＋」を押すか、右側のグループにドラッグします。
+   行の上に落とすとその行の前に入ります。グループを削除すると中身はポケットに移ります。
+3. ポケット内でアイコンをクリックすると、一時的にバー全体を元に戻して操作を依頼します。
+   右クリックはメニュー表示を依頼します。アプリによっては元のアイコンから直接操作してください。
+   約30秒後に再収納します。時間が必要なら先に「すべて表示」を選びます。
+4. 設定はトレイの右クリック、歯車、またはアプリの再オープンで開きます。
+   「ログイン時に開く」を有効にすると、次回ログイン後も収納設定を適用できます。
+   ホバーでの展開は初期状態でオフです。
 
-**Starting your own app from this template?** Jump to
-[Using This Template](#using-this-template).
+収納先と順序はバンドルIDごとにローカルに保存します。
+未登録のアプリは表示のままです。終了したアプリの割り当ても残ります。
+画面収録、入力監視、ネットワーク通信は使用しません。
 
-## Quickstart
+## 制約と復元
 
-Prerequisites: Xcode 26.5+, [mise](https://mise.jdx.dev/), and
-[Just](https://just.systems) (`brew install mise just`).
+- macOS 27.0 で検証中です。非公開の MenuBarClientCore を利用するため、OS の更新で動作が変わる可能性があります。
+  ほかのメニューバー管理ツールや試験モードとの併用は避けてください。
+- 収納中は「再生中」やユーザー切り替えなど、指定外の項目も隠れることがあります。
+  「すべて表示」または MenuPokke の終了で一時的な制御を解除します。
+- 対象は識別できたサードパーティ製アプリです。複数のアイコンがある場合はまとめて収納し、
+  操作は最初に見つけた項目に依頼します。ポケットにはアプリのアイコンを使うため、通知や数値の変化は反映されません。
+- ローカルのアドホック署名ビルドでは、再ビルド後に権限の再設定が必要になる場合があります。
 
-```bash
-git clone https://github.com/your-username/my-app.git
-cd my-app
-mise trust     # approve mise.toml once — mise refuses untrusted configs
-just install   # pinned tools via mise + git hooks + xcodegen generate
-just check     # verify-hooks → fmt → lint → test-scripts → check-harness → test → build
-open MyApp.xcodeproj
-```
+## 開発
 
-## Layout
+Xcode 27、mise、Just を使用します。Swift パッケージと XcodeGen の構成は
+[macos-app-template](https://github.com/tomada1114/macos-app-template) をベースにしています。
 
-`App/` is a thin `@main` shell; everything real lives in the local Swift package
-`Packages/MyAppKit` — `MyAppCore` (logic, coverage-gated), `MyAppUI` (thin SwiftUI
-views), and `MyAppPlatform` (OS adapters behind Core ports). `AGENTS.md`'s Architecture
-section holds the layer rules, and how each part is built and why lives in the skill
-under `.claude/skills/` that owns it, indexed by `AGENTS.md`'s Skills table. There is no
-separate architecture or roadmap document.
-
-## Using This Template
-
-1. Click **"Use this template"** on GitHub and clone your new repository
-   (the bootstrap script enumerates files with `git ls-files`, so it needs a
-   git checkout — a ZIP download must be `git init`-ed first)
-2. Run the bootstrap script to rename everything:
-
-   ```bash
-   scripts/bootstrap.sh CoolApp \
-     --bundle-id-prefix io.example --github-user janedoe \
-     --author "Jane Doe" --email jane@example.com
-   ```
-
-   <!-- bootstrap:keep-begin -->
-   This replaces `MyApp` (and `MyAppKit`/`MyAppCore`/`MyAppUI`), `my-app`,
-   `com.example`, `your-username`, `Your Name`, and `you@example.com` across
-   all tracked files, renames the matching paths, and regenerates the Xcode
-   project. Omitted optional arguments leave their placeholders as-is. This
-   paragraph, and the other passages that explain the placeholders, sit between
-   keep markers the script never rewrites, so they still read correctly after it runs.
-   <!-- bootstrap:keep-end -->
-3. Fill in `AGENTS.md`'s `## Product` section: what the app is and who it is
-   for, the core interaction, and the **Non-goals** it must not grow — the
-   agent instructions have no other in-repo answer to "is this in scope?".
-   Delete every `TODO:` marker as you go; `just check` fails while one is left
-   (`scripts/checks/product-section-filled.sh`). That section and the open
-   issues are the app's whole direction; there is no roadmap file
-4. Verify the rename: `just install && just check`
-5. Create the label set on the new repository: `just labels`
-   (`.github/labels.yml`; issue forms rely on these labels existing)
-6. Update `README.md` (this file), `SECURITY.md`, the rest of `AGENTS.md`, and
-   `CODE_OF_CONDUCT.md` for your app (the conduct-reporting contact stays
-   `you@example.com` if `--email` was omitted, so check it), and review
-   `LICENSE`'s copyright line (`CHANGELOG.md` is reset automatically)
-7. Replace or remove the example code — the counter and the `FrontmostApp`
-   port/adapter — following the checklist in
-   [docs/getting-started.md › Removing the example code](docs/getting-started.md#removing-the-example-code);
-   keep the Core/UI split and the tests
-8. For signed releases, add the secrets listed in docs/distribution.md
-9. Optional, repository admin only: once the bootstrap commit is on `main`,
-   protect it with `just ruleset` (`.github/rulesets/main.json`; it requires
-   pull requests from then on, and needs a paid plan on a private repository)
-10. Private repository only, before step 9: delete
-    `.github/workflows/scorecard.yml`, `codeql.yml`, and `dependency-review.yml`
-    (they need a public repository or GitHub Advanced Security), remove the
-    `Attest build provenance` step from `release.yml` unless your plan supports
-    attestations on private repositories, and drop the `Dependency Review` context
-    from `.github/rulesets/main.json` — otherwise no pull request can merge. Details:
-    [private-repository.md](.claude/skills/starting-an-app/references/private-repository.md)
-
-To find any placeholders the script left untouched (the pattern uses `.`
-wildcards so the rename cannot rewrite this very command into your new names):
-
-```bash
-rg -i "my.?app|com\.example|your.username|Your.Name|you@example"
-```
-
-### Keeping up with template updates
-
-A repository generated from a GitHub template has no upstream link — the files
-are copied once. The bootstrap script therefore writes `.template-origin`: the
-template commit your app was created from on line 1, the template repository on
-line 2. To pull later template improvements (CI hardening, lint-rule bumps,
-workflow fixes) into your app:
-
-```bash
-git remote add template https://github.com/tomada1114/macos-app-template.git
-git fetch template
-git log --oneline "$(sed -n 1p .template-origin)"..template/main   # what you don't have yet
-git cherry-pick <sha>    # or: git merge template/main --allow-unrelated-histories
-```
-
-Both lines read `unknown` when the script could not know them honestly: it records
-`HEAD` only when the history's root commit is the template's own first commit.
-GitHub's "Use this template" gives the new repository a fresh root instead, so its
-`HEAD` is not a template commit and its `origin` is your app rather than the template.
-The file then names the file tree to look for, so one `git log --format='%H %T'`
-over `template/main` finds the commit — fill the two lines in and the command
-above works from then on. Update line 1 yourself whenever you adopt template
-changes; the script never rewrites an existing file.
-
-Cherry-picking narrowly scoped commits is usually cleaner than a full merge:
-the bootstrap rename means most template commits touch files whose names and
-contents differ in your repository. Treat the template as a starting point,
-not a dependency — adopt the changes that earn their place.
-
-## Development
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for full setup instructions.
-
-```bash
+```sh
 just install
 just check
+just test-local
+just run
 ```
 
-The first local `just uitest` run may prompt for Accessibility permission
-(System Settings → Privacy & Security); CI runners are pre-provisioned and
-run it on every push. If your app itself asks for such a permission, see
-[Keeping Permission Grants Across Rebuilds](docs/getting-started.md#keeping-permission-grants-across-rebuilds) —
-ad-hoc-signed Debug builds lose the grant on every rebuild.
+実機での収納テストは専用のテスト項目で行ってください。実装の参考にした
+[Ice 2 の macOS 27 検証記録](https://github.com/teddychan/ice-2-macos/blob/v3.3.2/docs/testing/macos27-prototype.md)
+にもシステム項目への影響が記載されています。
 
-## Documentation
-
-- [Getting Started](docs/getting-started.md)
-- [Distribution & Signing](docs/distribution.md)
-- [Adding iOS Later](docs/adding-ios.md)
-
-## License
-
-[MIT](LICENSE)
+[MIT License](LICENSE)

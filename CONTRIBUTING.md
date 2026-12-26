@@ -45,7 +45,7 @@ just test
 just test-fast CounterTests
 
 # The adapter tests CI cannot run (real OS, local machine only) — run these by hand
-# whenever you change something under Sources/MyAppPlatform, and put the output in the PR
+# whenever you change something under Sources/MenuPokkePlatform, and put the output in the PR
 just test-local
 
 # Render light and dark PNG files using fixture data, without launching the app
@@ -103,20 +103,20 @@ mise exec -- scripts/tests/run.sh
 mise exec -- scripts/checks/run-all.sh
 scripts/coverage.sh
 . scripts/dev-jobs.sh
-(cd Packages/MyAppKit && run_swift_tests --filter CounterTests)   # just test-fast CounterTests
-(cd Packages/MyAppKit && RUN_LOCAL_MACHINE_TESTS=1 run_swift_tests --filter MyAppPlatformTests)  # just test-local
+(cd Packages/MenuPokkeKit && run_swift_tests --filter CounterTests)   # just test-fast CounterTests
+(cd Packages/MenuPokkeKit && RUN_LOCAL_MACHINE_TESTS=1 run_swift_tests --filter MenuPokkePlatformTests)  # just test-local
 mkdir -p build/previews
 preview_dir=$(mktemp -d "$PWD/build/previews/run.XXXXXX")
-(cd Packages/MyAppKit && PREVIEW_OUTPUT="$preview_dir" run_swift_tests --filter MyAppRenderingTests)
+(cd Packages/MenuPokkeKit && PREVIEW_OUTPUT="$preview_dir" run_swift_tests --filter MenuPokkeRenderingTests)
 ls "$preview_dir"/*.png
 mise exec -- xcodegen generate
-run_xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -derivedDataPath build/dev-derived-data build
+run_xcodebuild -project MenuPokke.xcodeproj -scheme MenuPokke -configuration Debug -derivedDataPath build/dev-derived-data build
 scripts/run-app.sh               # just run — quits the running instance, then launches
 scripts/bundle-id.sh             # the bundle identifier project.yml declares
 log stream --predicate "subsystem == \"$(scripts/bundle-id.sh)\"" --level debug   # just logs
 scripts/reset-permissions.sh     # just reset-permissions — resets TCC for this app only
 rm -rf build/LaunchUITests.xcresult
-run_xcodebuild test -project MyApp.xcodeproj -scheme MyApp -destination 'platform=macOS' -derivedDataPath build/dev-derived-data -resultBundlePath build/LaunchUITests.xcresult
+run_xcodebuild test -project MenuPokke.xcodeproj -scheme MenuPokke -destination 'platform=macOS' -derivedDataPath build/dev-derived-data -resultBundlePath build/LaunchUITests.xcresult
 scripts/smoke_launch.sh
 scripts/sync-labels.sh           # just labels — writes labels to the GitHub repo gh is pointed at
 scripts/release-prep.sh 0.2.0    # just release-prep 0.2.0 — version bump + changelog roll
@@ -132,9 +132,9 @@ scripts/release-prep.sh 0.2.0    # just release-prep 0.2.0 — version bump + ch
 
 ### Code Standards
 
-- New logic lives in `MyAppCore` with Swift Testing coverage (happy + error path)
+- New logic lives in `MenuPokkeCore` with Swift Testing coverage (happy + error path)
 - SwiftLint strict and SwiftFormat must pass with no warnings
-- Maintain or improve the 80% line-coverage and 75% function-coverage floors on `MyAppCore`
+- Maintain or improve the 80% line-coverage and 75% function-coverage floors on `MenuPokkeCore`
 - Public API carries `///` doc comments that explain *why*
 
 ### Commit Messages
